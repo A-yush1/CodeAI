@@ -1,0 +1,44 @@
+# Core runtime dependencies.
+# Kept minimal on purpose: each module adds only what it needs.
+
+# Data validation and settings
+pydantic>=2.7,<3.0
+pydantic-settings>=2.3,<3.0
+
+# Configuration
+python-dotenv>=1.0,<2.0
+
+# Structured logging
+structlog>=24.1,<25.0
+
+# AST parsing (Module 4)
+tree-sitter>=0.23,<1.0
+tree-sitter-python>=0.23,<1.0
+
+# Keyword search (Module 6)
+rank-bm25>=0.2.2,<1.0
+
+# Embeddings and vector store (Module 5)
+sentence-transformers>=3.0,<6.0
+qdrant-client>=1.11,<2.0
+
+# Catalog persistence (Module 8) and schema migrations (Module 14)
+sqlalchemy>=2.0,<3.0
+alembic>=1.13,<2.0
+
+# LLM provider (Module 10)
+groq>=0.11,<1.0
+
+# Agent orchestration (Module 11)
+langgraph>=0.2,<1.0
+
+# API server (Module 13)
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+sse-starlette>=2.1,<4.0
+
+# GitHub App authentication: RS256 JWTs
+pyjwt[crypto]>=2.8,<3.0
+
+# Tracing (already installed by langgraph; pinned because we import it)
+langsmith>=0.1,<1.0

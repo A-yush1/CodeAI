@@ -1,0 +1,219 @@
+{
+  "repo_id": "psf/requests",
+  "source_url": "https://github.com/psf/requests",
+  "commit_sha": "611c6162cbc4ac2020a2f91c7cfa4f3abf9bbb60",
+  "description": "30 questions over psf/requests. 20 conceptual questions that deliberately avoid the identifiers in the answer, and 10 exact-identifier lookups. Answers were read from the source at the pinned commit. Grades: primary = the chunk that answers the question, supporting = genuinely useful but not the answer.",
+  "questions": [
+    {
+      "id": "q01",
+      "question": "how does the library decide whether to follow a redirect",
+      "primary": ["src.requests.sessions.SessionRedirectMixin.get_redirect_target"],
+      "supporting": ["src.requests.sessions.SessionRedirectMixin.resolve_redirects", "src.requests.models.Response.is_redirect"],
+      "category": "conceptual",
+      "note": "No identifier from the answer appears in the question."
+    },
+    {
+      "id": "q02",
+      "question": "where is the request body encoded before it is sent",
+      "primary": ["src.requests.models.PreparedRequest.prepare_body"],
+      "supporting": ["src.requests.models.RequestEncodingMixin._encode_params"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q03",
+      "question": "how are cookies attached to an outgoing request",
+      "primary": ["src.requests.models.PreparedRequest.prepare_cookies"],
+      "supporting": ["src.requests.cookies.get_cookie_header"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q04",
+      "question": "what happens when the server returns an error status code",
+      "primary": ["src.requests.models.Response.raise_for_status"],
+      "supporting": ["src.requests.models.Response.ok", "src.requests.exceptions.HTTPError"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q05",
+      "question": "how is the character encoding of a response worked out",
+      "primary": ["src.requests.utils.get_encoding_from_headers"],
+      "supporting": ["src.requests.models.Response.apparent_encoding", "src.requests.models.Response.text"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q06",
+      "question": "how does it figure out how big the body is",
+      "primary": ["src.requests.utils.super_len"],
+      "supporting": ["src.requests.models.PreparedRequest.prepare_content_length"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q07",
+      "question": "where does it decide which proxy applies to a given address",
+      "primary": ["src.requests.utils.select_proxy"],
+      "supporting": ["src.requests.utils.resolve_proxies", "src.requests.utils.should_bypass_proxies"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q08",
+      "question": "how is basic authentication added to a request",
+      "primary": ["src.requests.auth.HTTPBasicAuth.__call__"],
+      "supporting": ["src.requests.auth._basic_auth_str", "src.requests.models.PreparedRequest.prepare_auth"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q09",
+      "question": "how can a large download be consumed a piece at a time",
+      "primary": ["src.requests.models.Response.iter_content"],
+      "supporting": ["src.requests.models.Response.iter_lines", "src.requests.utils.iter_slices"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q10",
+      "question": "how are headers stored so that lookups ignore capitalisation",
+      "primary": ["src.requests.structures.CaseInsensitiveDict"],
+      "supporting": ["src.requests.structures.CaseInsensitiveDict.lower_items"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q11",
+      "question": "where is the address checked and cleaned up before use",
+      "primary": ["src.requests.models.PreparedRequest.prepare_url"],
+      "supporting": ["src.requests.utils.requote_uri", "src.requests.utils.prepend_scheme_if_needed"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q12",
+      "question": "how does it avoid leaking credentials when moving to another host",
+      "primary": ["src.requests.sessions.SessionRedirectMixin.should_strip_auth"],
+      "supporting": ["src.requests.sessions.SessionRedirectMixin.rebuild_auth"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q13",
+      "question": "what converts a user's request object into something ready to transmit",
+      "primary": ["src.requests.models.PreparedRequest.prepare"],
+      "supporting": ["src.requests.models.Request.prepare", "src.requests.sessions.Session.prepare_request"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q14",
+      "question": "how does it read proxy configuration from the environment",
+      "primary": ["src.requests.utils.get_environ_proxies"],
+      "supporting": ["src.requests.utils.should_bypass_proxies"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q15",
+      "question": "how does it read pagination links out of a header",
+      "primary": ["src.requests.utils.parse_header_links"],
+      "supporting": ["src.requests.models.Response.links"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q16",
+      "question": "where does it look up saved machine credentials on disk",
+      "primary": ["src.requests.utils.get_netrc_auth"],
+      "supporting": [],
+      "category": "conceptual"
+    },
+    {
+      "id": "q17",
+      "question": "how is a structured payload decoded from the reply",
+      "primary": ["src.requests.models.Response.json"],
+      "supporting": ["src.requests.utils.guess_json_utf"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q18",
+      "question": "how are reusable connections set up for secure traffic",
+      "primary": ["src.requests.adapters.HTTPAdapter.init_poolmanager"],
+      "supporting": ["src.requests.adapters.HTTPAdapter.get_connection_with_tls_context", "src.requests.adapters.HTTPAdapter.cert_verify"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q19",
+      "question": "how does it package uploaded documents into one payload",
+      "primary": ["src.requests.models.RequestEncodingMixin._encode_files"],
+      "supporting": ["src.requests.utils.guess_filename"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q20",
+      "question": "where is certificate checking turned on or off",
+      "primary": ["src.requests.adapters.HTTPAdapter.cert_verify"],
+      "supporting": ["src.requests.sessions.Session.merge_environment_settings"],
+      "category": "conceptual"
+    },
+    {
+      "id": "q21",
+      "question": "HTTPAdapter",
+      "primary": ["src.requests.adapters.HTTPAdapter"],
+      "supporting": ["src.requests.adapters.HTTPAdapter.send", "src.requests.adapters.HTTPAdapter.__init__"],
+      "category": "identifier"
+    },
+    {
+      "id": "q22",
+      "question": "cookiejar_from_dict",
+      "primary": ["src.requests.cookies.cookiejar_from_dict"],
+      "supporting": ["src.requests.cookies.create_cookie"],
+      "category": "identifier"
+    },
+    {
+      "id": "q23",
+      "question": "super_len",
+      "primary": ["src.requests.utils.super_len"],
+      "supporting": [],
+      "category": "identifier"
+    },
+    {
+      "id": "q24",
+      "question": "CaseInsensitiveDict",
+      "primary": ["src.requests.structures.CaseInsensitiveDict"],
+      "supporting": ["src.requests.structures.CaseInsensitiveDict.__init__"],
+      "category": "identifier"
+    },
+    {
+      "id": "q25",
+      "question": "resolve_redirects",
+      "primary": ["src.requests.sessions.SessionRedirectMixin.resolve_redirects"],
+      "supporting": [],
+      "category": "identifier"
+    },
+    {
+      "id": "q26",
+      "question": "requote_uri",
+      "primary": ["src.requests.utils.requote_uri"],
+      "supporting": ["src.requests.utils.unquote_unreserved"],
+      "category": "identifier"
+    },
+    {
+      "id": "q27",
+      "question": "default_user_agent",
+      "primary": ["src.requests.utils.default_user_agent"],
+      "supporting": ["src.requests.utils.default_headers"],
+      "category": "identifier"
+    },
+    {
+      "id": "q28",
+      "question": "build_digest_header",
+      "primary": ["src.requests.auth.HTTPDigestAuth.build_digest_header"],
+      "supporting": ["src.requests.auth.HTTPDigestAuth.handle_401"],
+      "category": "identifier"
+    },
+    {
+      "id": "q29",
+      "question": "extract_cookies_to_jar",
+      "primary": ["src.requests.cookies.extract_cookies_to_jar"],
+      "supporting": ["src.requests.cookies.MockResponse"],
+      "category": "identifier"
+    },
+    {
+      "id": "q30",
+      "question": "merge_setting",
+      "primary": ["src.requests.sessions.merge_setting"],
+      "supporting": ["src.requests.sessions.merge_hooks"],
+      "category": "identifier"
+    }
+  ]
+}

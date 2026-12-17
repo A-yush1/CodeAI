@@ -1,0 +1,10 @@
+diff --git a/shop/pricing.py b/shop/pricing.py
+--- a/shop/pricing.py
++++ b/shop/pricing.py
+@@ -5,4 +5,6 @@ TAX_RATE = 0.18
+ 
+ def apply_tax(amount: float) -> float:
+     """Add sales tax, rounded to cents."""
++    if amount < 0:
++        raise ValueError("negative amount")
+     return round(amount * (1 + TAX_RATE), 2)

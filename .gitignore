@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.env
+.env.*
+!.env.example
+data/*
+!data/.gitkeep
+*.db
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+qdrant_storage/
+.venv/
+venv/
+
+# GitHub App private keys
+*.pem
+secrets/
+.streamlit/secrets.toml
+
+# evaluation output (commit it only as evals/baseline.json)
+results.json
+
+# editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

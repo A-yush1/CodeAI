@@ -1,0 +1,541 @@
+/* CodeAI's look, on top of the theme in .streamlit/config.toml.
+
+   One light, from above and slightly left, falls on five materials. Each has
+   one job, so a glance says what a thing is for:
+
+     ground   the page itself, with a faint wash of colour
+     sheet    where reading happens: answers, tables, reports. Calm and opaque
+     raised   something to press. A dent (`well`) is something to fill in,
+              or the one that is already pressed
+     glass    what floats above the page: sidebar, question box, menus, dialogs
+     clay     the one main action on a page, and the CodeAI mark
+
+   Yellow means "this line of code is the evidence" and nothing else.
+
+   `.ca-*` classes style the HTML built in components.py. The rest adjusts
+   Streamlit's own widgets through `data-testid` and the `st-key-*` class that a
+   widget's key gives it. Test ids are not a public API, which is why
+   ui/requirements.txt pins Streamlit's minor version: raise it, look at every
+   page, then move the pin.
+
+   Two traps. Streamlit's sanitiser drops this whole file if any of it looks
+   like an HTML tag, even in a comment. And menus, popovers and dialogs are
+   drawn outside `.stApp`, so a rule for them starts with `:root`. */
+
+:root {
+  color-scheme: light dark; /* app.py narrows this to the theme in use */
+  --ground: light-dark(#e6ecea, #171e20);
+  --sheet: light-dark(#f6f9f8, #1f282b);
+  --well: light-dark(#dfe7e5, #12181a);
+  --ink: light-dark(#15211f, #e6ecec);
+  --ink-2: light-dark(#43524f, #b6c1c2);
+  --ink-3: light-dark(#51605e, #98a5a7);
+  --line: light-dark(rgb(30 52 50 / 0.12), rgb(255 255 255 / 0.09));
+  --edge: light-dark(rgb(30 52 50 / 0.16), rgb(255 255 255 / 0.11));
+  --edge-strong: light-dark(#6d7c79, #778688);
+  --hover: light-dark(rgb(30 52 50 / 0.055), rgb(255 255 255 / 0.05));
+  --tint: light-dark(#0e5c66, #7fd0d6);
+  --link: light-dark(#0b5a84, #86c5ea);
+  --code-word: light-dark(#86206a, #f3b2de);
+  --code-text: light-dark(#17553a, #a8dfbd);
+  --mark: light-dark(#fff0a0, #4a4012);
+  --mark-soft: light-dark(#fff8d3, #2f2b15);
+  --mark-edge: light-dark(#d6ae00, #e0bd2a);
+  --ok: light-dark(#1a7240, #62c78f);
+  --warn: light-dark(#9a5000, #f0a95a);
+  --bad: light-dark(#b3261e, #ff8f86);
+
+  --shade: light-dark(rgb(74 98 96 / 0.30), rgb(0 0 0 / 0.50));
+  --shine: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.05));
+  --rim: light-dark(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.10));
+
+  --raised: linear-gradient(170deg, light-dark(#ffffff, #2d383b), light-dark(#ebf1ef, #232c2f));
+  --lift: inset 0 1px 0 var(--rim), 2px 4px 9px -2px var(--shade), -2px -3px 7px -1px var(--shine);
+  --press: inset 2px 3px 6px -1px var(--shade), inset -1px -2px 4px var(--shine);
+  --sheet-shadow: inset 0 1px 0 var(--rim), 6px 12px 30px -14px var(--shade), -5px -8px 22px -8px var(--shine);
+  --float: inset 0 1px 0 var(--rim), 3px 6px 14px -6px var(--shade), 8px 18px 44px -14px var(--shade);
+
+  --clay: linear-gradient(172deg, light-dark(#1a7986, #9be2e6), light-dark(#0d5560, #66bfc7));
+  --clay-ink: light-dark(#ffffff, #0b2023);
+  --clay-form: inset 1px 2px 3px light-dark(rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.65)), inset -2px -4px 7px light-dark(rgb(2 34 40 / 0.45), rgb(6 62 68 / 0.42));
+  --clay-drop: 3px 7px 14px -3px light-dark(rgb(12 76 86 / 0.42), rgb(0 0 0 / 0.55));
+
+  --glass: light-dark(rgb(246 250 249 / 0.94), rgb(33 42 45 / 0.95));
+  --blur: none;
+  --mono: "Plex Mono", "Cascadia Mono", Consolas, monospace;
+  --quick: 0.14s cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: light-dark(rgb(246 250 249 / 0.50), rgb(44 56 60 / 0.46));
+    --blur: blur(20px) saturate(1.6);
+  }
+}
+
+/* ---------------------------------------------------------------- frame */
+
+.stApp {
+  font-size: 0.9375rem;
+  background:
+    radial-gradient(min(52rem, 110vw) 40rem at -6% -6%, light-dark(rgb(70 166 176 / 0.46), rgb(30 128 140 / 0.50)), transparent 72%),
+    radial-gradient(min(30rem, 100vw) 26rem at 6% 108%, light-dark(rgb(236 172 140 / 0.34), rgb(140 78 58 / 0.34)), transparent 72%),
+    radial-gradient(min(50rem, 110vw) 36rem at 106% 106%, light-dark(rgb(90 172 182 / 0.26), rgb(26 96 106 / 0.40)), transparent 72%),
+    var(--ground);
+}
+:root ::selection { background: light-dark(#ffe36e, #6b5c0c); }
+[data-testid="stHeader"] { background: transparent; height: 3.5rem; min-height: 3.5rem; pointer-events: none; }
+[data-testid="stHeader"] > * { pointer-events: auto; background: transparent; }
+[data-testid="stHeader"] [data-testid="stToolbar"] { pointer-events: none; padding-inline: 1rem; }
+[data-testid="stHeader"] [data-testid="stToolbar"] :is(a, button, img) { pointer-events: auto; }
+[data-testid="stStatusWidget"] { display: none; }
+[data-testid="stMainMenuButton"] { border-radius: 10px; color: var(--ink-2); }
+[data-testid="stMainBlockContainer"] { max-width: 1200px; padding: 3.5rem 2.5rem 3rem; }
+.stMain { scroll-padding-top: 1.25rem; }
+
+/* Streamlit fades the page while it reruns, which also switches glass off.
+   A thin bar says "working" instead, and only if it takes a moment. */
+.stElementContainer[data-stale="true"], [data-stale="true"] { opacity: 1 !important; transition: none !important; }
+.stApp[data-test-script-state="running"]::after {
+  content: ""; position: absolute; inset: 0 0 auto; height: 2px; z-index: 1000000; pointer-events: none; opacity: 0;
+  background: linear-gradient(90deg, transparent, var(--tint), transparent) 0 0 / 40% 100% no-repeat;
+  animation: ca-run 1.3s linear 0.8s infinite;
+}
+@keyframes ca-run { from { opacity: 1; background-position: -70% 0; } to { opacity: 1; background-position: 170% 0; } }
+
+/* The sidebar: a pane of glass lying on the page. Nothing scrolls beneath it on
+   a wide screen, so it only needs its blur where it slides over the page. */
+[data-testid="stSidebar"] { background: transparent !important; border: 0; }
+[data-testid="stSidebar"]:not([data-collapsed="true"]) { width: 276px !important; min-width: 276px !important; max-width: 276px !important; }
+[data-testid="stSidebarContent"] {
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 0; scrollbar-gutter: auto;
+  height: calc(100% - 1.5rem); width: calc(100% - 0.75rem); margin: 0.75rem 0 0.75rem 0.75rem;
+  background: linear-gradient(165deg, light-dark(rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.07)), transparent 42%), var(--glass);
+  border: 1px solid var(--edge); border-radius: 22px; box-shadow: var(--float);
+}
+[data-testid="stSidebarHeader"] { padding: 1rem 0.875rem 0.5rem 1.125rem; height: auto; align-items: center; }
+[data-testid="stSidebarHeader"] img, [data-testid="stHeaderLogoContainer"] img { height: 2rem; width: 2rem; max-width: none; margin: 0; filter: drop-shadow(2px 4px 5px var(--shade)); }
+/* The name is text rather than part of the picture, so it follows the theme. */
+[data-testid="stSidebarHeader"] > :first-child { display: flex; align-items: center; gap: 0.625rem; }
+[data-testid="stSidebarHeader"] > :first-child::after { content: "CodeAI"; font-size: 1.125rem; font-weight: 650; letter-spacing: -0.015em; color: var(--ink); }
+[data-testid="stSidebarCollapseButton"] button, [data-testid="stExpandSidebarButton"] { color: var(--ink-3); }
+[data-testid="stSidebarUserContent"] { flex: 1; display: flex; flex-direction: column; padding: 0.5rem 0.75rem 0.875rem; }
+[data-testid="stSidebarUserContent"] > div,
+[data-testid="stSidebarUserContent"] > div > [data-testid="stVerticalBlock"] { flex: 1; display: flex; flex-direction: column; gap: 0.75rem; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-connection) { margin-top: auto; }
+
+:root .st-key-find button[kind] { justify-content: flex-start; padding: 0 0.625rem; }
+.st-key-find button > div, .st-key-find button > div > span { width: 100%; justify-content: flex-start; }
+:root .st-key-find button[kind] p { font-weight: 400; }
+:root button[kind] kbd { font: 400 0.75rem/1 var(--mono); color: var(--ink-3); opacity: 1; }
+.st-key-find button kbd { margin-left: auto; }
+.st-key-nav { gap: 2px !important; margin-top: 0.25rem; }
+[class*="st-key-nav_"] { min-height: 2.25rem; }
+
+[class*="st-key-nav_"] [data-testid="stPageLink-NavLink"] { height: 2.25rem; margin: 0; padding: 0 0.625rem; gap: 0.625rem; border: 1px solid transparent; border-radius: 11px; transition: background-color var(--quick); }
+[class*="st-key-nav_"] [data-testid="stPageLink-NavLink"] p { font-size: 0.875rem; font-weight: 450; color: var(--ink-2); }
+[class*="st-key-nav_"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] { font-size: 1.1875rem; color: var(--ink-3); }
+[class*="st-key-nav_"] [data-testid="stPageLink-NavLink"]:hover { background: var(--hover); }
+[class*="st-key-nav_open"] [data-testid="stPageLink-NavLink"]:is(*, :hover) { background: var(--well); border-color: var(--edge); box-shadow: var(--press); }
+[class*="st-key-nav_open"] [data-testid="stPageLink-NavLink"] p { font-weight: 600; color: var(--ink); }
+[class*="st-key-nav_open"] [data-testid="stPageLink-NavLink"] [data-testid="stIconMaterial"] { color: var(--tint); font-variation-settings: "FILL" 1; }
+
+.ca-label { margin: 0.75rem 0 0.25rem; padding: 0 0.625rem; font-size: 0.8125rem; color: var(--ink-3); }
+.st-key-connection { padding: 0.875rem 0.625rem 0.125rem; border-top: 1px solid var(--line); }
+.ca-host { display: block; margin: 0.125rem 0 0 1rem; color: var(--ink-3); font: 400 0.75rem/1.4 var(--mono); overflow-wrap: anywhere; }
+[class*="st-key-recent_"] button { justify-content: flex-start; min-height: 2rem; padding: 0 0.625rem; border-radius: 10px; }
+[class*="st-key-recent_"] button > div { width: 100%; justify-content: flex-start; }
+[class*="st-key-recent_"] button p { font-size: 0.8125rem; font-weight: 400; color: var(--ink-2); text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+[class*="st-key-recent_"] button:hover, [class*="st-key-recent_open"] button { background: var(--hover); }
+[class*="st-key-recent_open"] button p { color: var(--ink); font-weight: 500; }
+
+/* ---------------------------------------------------------------- controls */
+
+:root :is([data-testid^="stBaseButton-secondary"], [data-testid^="stBaseButton-primary"], [data-testid="stBaseLinkButton-secondary"], [data-testid="stMenuButton"] button, [data-testid="stPopoverButton"]) {
+  min-height: 2.25rem; height: 2.25rem; padding: 0 0.9375rem; border-radius: 11px;
+  transition: box-shadow var(--quick), transform var(--quick), background-color var(--quick);
+}
+:root :is(button, a)[kind] p { font-size: 0.875rem; font-weight: 500; }
+:root :is(button, a):is([kind^="secondary"], [kind="borderlessIcon"][data-raised]) { background: var(--raised); border: 1px solid var(--edge); box-shadow: var(--lift); color: var(--ink); }
+:root :is(button, a)[kind^="secondary"]:hover { border-color: var(--edge-strong); color: var(--ink); }
+:root :is(button, a)[kind^="secondary"]:active:not(:disabled) { background: var(--well); box-shadow: var(--press); color: var(--ink); }
+:root :is(button, a)[kind^="secondary"]:disabled { box-shadow: none; color: var(--ink-3); }
+:root button[kind^="primary"], :root button[kind^="primary"]:is(:hover, :focus, :active) { background: var(--clay); color: var(--clay-ink); border: 0; box-shadow: var(--clay-form), var(--clay-drop); }
+:root button[kind^="primary"] p { font-weight: 600; }
+:root button[kind^="primary"]:hover { filter: brightness(1.07); }
+:root button[kind^="primary"]:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--clay-form), 1px 2px 4px light-dark(rgb(12 76 86 / 0.4), rgb(0 0 0 / 0.5)); }
+:root button[kind^="tertiary"] { color: var(--ink-2); border-radius: 10px; }
+:root button[kind^="tertiary"]:hover { color: var(--ink); }
+:root :is(button, a, summary, input[type="radio"]):focus-visible { outline: 2px solid var(--tint); outline-offset: 2px; }
+
+[data-testid="stWidgetLabel"] p { font-size: 0.875rem; font-weight: 500; }
+[data-testid="stTextInputRootElement"], [data-testid="stSelectbox"] [role="group"] {
+  height: 2.5rem; min-height: 2.5rem; background: var(--well); border: 1px solid var(--edge-strong); border-radius: 11px; box-shadow: var(--press);
+}
+[data-testid="stTextInputRootElement"] * { background: transparent; }
+[data-testid="stTextInputRootElement"] input { font-size: 0.9375rem; color: var(--ink); }
+:root input::placeholder, :root textarea::placeholder { color: var(--ink-3) !important; opacity: 1 !important; -webkit-text-fill-color: var(--ink-3); }
+[data-testid="stTextInputRootElement"]:focus-within, [data-testid="stSelectbox"] [role="group"]:focus-within { border-color: var(--tint); outline: 1px solid var(--tint); }
+[data-testid="stCheckbox"] p { font-size: 0.875rem; }
+/* The box, or the track of a switch: a dent until it is turned on. */
+[data-testid="stCheckbox"] label:not([data-selected]) > div:not([data-testid]) { background: var(--well); box-shadow: inset 0 0 0 1px var(--edge-strong), var(--press); border-color: transparent; }
+[data-testid="stCheckbox"] label[data-selected] > div:not([data-testid]) { box-shadow: var(--clay-form); }
+[data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stCaptionContainer"] p { font-size: 0.8125rem !important; line-height: 1.5 !important; color: var(--ink-3); }
+[data-testid="stAlertContainer"] { padding: 0.75rem 1rem; border: 1px solid var(--line); border-radius: 12px; }
+[data-testid="stAlertContainer"] p { font-size: 0.875rem; }
+.stForm { padding: 0; }
+.stCode pre, [data-testid="stCode"] > div { background: var(--well); border-radius: 12px; }
+[data-testid="stCode"] pre { border: 1px solid var(--line); box-shadow: var(--press); }
+/* The same quiet colours as the excerpts. Streamlit's own are too pale on a light dent. */
+:root [data-testid="stCode"] code .token { color: var(--ink); }
+:root [data-testid="stCode"] code .token:is(.keyword, .boolean, .decorator) { color: var(--code-word); }
+:root [data-testid="stCode"] code .token:is(.string, .number, .triple-quoted-string) { color: var(--code-text); }
+:root [data-testid="stCode"] code .token.comment { color: var(--ink-2); }
+
+/* A choice: a dent with the chosen option standing up in it. */
+.stButtonGroup [data-orientation]:has([data-variant="segmented_control"]) { padding: 3px; gap: 2px; width: max-content; max-width: 100%; border-radius: 13px; background: var(--well); box-shadow: var(--press); border: 1px solid var(--line); }
+:root .stButtonGroup button[data-variant="segmented_control"] { min-height: 1.875rem; height: 1.875rem; margin: 0; padding: 0 0.875rem; border: 1px solid transparent; border-radius: 10px; background: transparent; color: var(--ink-2); }
+:root .stButtonGroup button[data-variant="segmented_control"][data-selected] { background: var(--raised); border-color: var(--edge); box-shadow: var(--lift); color: var(--ink); }
+:root .stButtonGroup button[data-variant="pills"] { min-height: 2rem; height: 2rem; padding: 0 0.875rem; border: 1px solid var(--edge); border-radius: 1rem; background: var(--raised); box-shadow: var(--lift); color: var(--ink-2); }
+:root .stButtonGroup button[data-variant="pills"][data-selected] { background: var(--well); border-color: var(--tint); box-shadow: var(--press); color: var(--ink); }
+:root .stButtonGroup button p { font-size: 0.8125rem; font-weight: 500; }
+:root .stButtonGroup button[data-selected] p { font-weight: 600; }
+
+/* ---------------------------------------------------------------- glass overlays */
+
+/* Drawn outside the app's own element, where the tint is worked out from the text colour: that
+   follows a change of theme at once, before the page has run again. */
+:root :is([data-testid="stSelectboxVirtualDropdown"], [data-testid="stPopoverBody"], [data-testid="stMenuButtonBody"], [data-testid="stMainMenuPopover"], .stTooltipContent) {
+  background: oklch(from currentcolor calc(1.2 - l) 0.012 195 / 0.72) !important;
+  -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid var(--edge) !important; border-radius: 14px !important; box-shadow: var(--float) !important;
+}
+:root :is([data-testid="stMenuButtonBody"], [data-testid="stMainMenuPopover"]) :is([role="menu"], ul, [data-testid="stMainMenuList"]) { background: transparent; }
+:root [data-testid="stMenuButtonBody"] [role="menuitem"] { border-radius: 9px; font-size: 0.875rem; }
+:root [data-testid="stPopoverBody"] { min-width: 18rem; max-width: 34rem; }
+:root .stTooltipContent { border-radius: 10px !important; font-size: 0.8125rem; max-width: 20rem; }
+:root [data-testid="stDialog"] { background: light-dark(rgb(16 36 38 / 0.34), rgb(0 0 0 / 0.58)); }
+:root [data-testid="stDialog"] > div {
+  background: light-dark(rgb(243 248 247 / 0.8), rgb(36 47 50 / 0.78)); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur);
+  border: 1px solid light-dark(rgb(255 255 255 / 0.8), rgb(255 255 255 / 0.12)); border-radius: 22px; box-shadow: var(--float);
+}
+:root [data-testid="stDialog"] [role="dialog"] { background: transparent; }
+[data-testid="stToast"] { background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); filter: none; border: 1px solid var(--edge); border-radius: 14px; box-shadow: var(--float); color: var(--ink); }
+
+/* ---------------------------------------------------------------- shared pieces */
+
+.stMarkdown :is(h1, h2, h3), .stHtml :is(h1, h2, h3) { letter-spacing: -0.012em; font-weight: 600; color: var(--ink); }
+/* Streamlit indents every list; these lists draw their own rows. */
+.stHtml.stHtml :is(dl, ol, ul) { margin: 0; padding: 0; list-style: none; }
+.stHtml.stHtml li { margin: 0; }
+.stHtml a { color: var(--link); text-decoration: none; }
+.stHtml a:hover { text-decoration: underline; }
+
+.ca-head h1 { font-size: 1.75rem; line-height: 1.2; letter-spacing: -0.022em; padding: 0; margin: 0; }
+.ca-head p { margin: 0.25rem 0 0; color: var(--ink-2); font-size: 0.9375rem; }
+.st-key-page_head { margin-bottom: 0.5rem; }
+.st-key-page_head > [data-testid="stElementContainer"]:first-child { flex: 1; }
+
+:is(.st-key-repo_table, .st-key-job_table, .st-key-review_detail, .st-key-review_list, .st-key-aside, .st-key-review_box, [class*="st-key-sheet_"], [class*="st-key-turn_"], [class*="st-key-active_"]) {
+  background: var(--sheet); border: 1px solid var(--edge); border-radius: 18px; box-shadow: var(--sheet-shadow); box-sizing: border-box;
+}
+
+.ca-section { display: flex; align-items: baseline; gap: 0.75rem; }
+.ca-section h2 { font-size: 1rem; line-height: 1.4; padding: 0; margin: 0; }
+.ca-section span { font-size: 0.8125rem; color: var(--ink-3); }
+.ca-section.ca-apart { margin-top: 1.25rem; }
+
+.ca-status { display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; white-space: nowrap; color: var(--ink); }
+.ca-status::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--ink-3); flex: none; box-shadow: inset 1px 1px 1px rgb(255 255 255 / 0.4), 1px 2px 3px var(--shade); }
+.ca-ok::before { background: var(--ok); }
+.ca-warn::before { background: var(--warn); }
+.ca-bad::before { background: var(--bad); }
+.ca-busy::before { background: none; border: 2px solid var(--tint); border-right-color: transparent; box-shadow: none; animation: ca-turn 0.9s linear infinite; }
+.ca-idle::before { background: none; border: 1.5px solid var(--ink-3); box-shadow: none; }
+@keyframes ca-turn { to { transform: rotate(1turn); } }
+
+/* The CodeAI mark, modelled in clay: a page of code with one line marked. */
+.ca-clay { position: relative; display: grid; align-content: center; gap: 0.4375rem; width: 4.5rem; height: 4.5rem; padding: 0 1rem; box-sizing: border-box; border-radius: 23px; background: linear-gradient(160deg, #2f97a3, #0c4f59); box-shadow: inset 3px 5px 8px rgb(255 255 255 / 0.36), inset -4px -8px 12px rgb(2 30 35 / 0.45), 6px 14px 26px -8px light-dark(rgb(12 76 86 / 0.55), rgb(0 0 0 / 0.7)); }
+.ca-clay i { display: block; height: 0.3125rem; border-radius: 1rem; background: rgb(255 255 255 / 0.86); }
+.ca-clay i:nth-child(1) { width: 62%; }
+.ca-clay i:nth-child(3) { width: 78%; }
+.ca-clay i:nth-child(2) { height: 1rem; margin: 0 -0.5rem; background: linear-gradient(#ffed8a, #f7cd1c); box-shadow: inset 1px 1px 2px rgb(255 255 255 / 0.8), inset -1px -2px 3px rgb(150 108 0 / 0.35), 1px 3px 5px rgb(2 30 35 / 0.35); }
+
+.ca-empty { display: grid; justify-items: center; padding: 3rem 1.5rem; text-align: center; }
+.ca-empty strong { margin-top: 1.25rem; font-size: 1.125rem; font-weight: 600; }
+.ca-empty p { margin: 0.25rem 0 0; max-width: 30rem; color: var(--ink-2); font-size: 0.9375rem; }
+
+.ca-facts > div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.4375rem 0; border-bottom: 1px solid var(--line); }
+.ca-facts > div:last-child { border-bottom: 0; }
+.ca-facts dt { color: var(--ink-2); font-size: 0.875rem; font-weight: 400; }
+.ca-facts dd { margin: 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; text-align: right; }
+.ca-facts.ca-across { display: flex; flex-wrap: wrap; border-radius: 16px; background: var(--well); border: 1px solid var(--line); box-shadow: var(--press); }
+.ca-facts.ca-across > div { display: block; flex: 1 1 7rem; padding: 0.75rem 1.125rem; border: 0; }
+.ca-across dt { font-size: 0.8125rem; color: var(--ink-2); }
+.ca-across dd { font-size: 1.375rem; font-weight: 600; line-height: 1.35; letter-spacing: -0.015em; text-align: left; white-space: nowrap; }
+.ca-facts code, .stMarkdown a code { background: none; padding: 0; font-size: 0.8125rem; color: inherit; }
+
+.ca-meter { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--ink-2); }
+.ca-meter > div { display: flex; justify-content: space-between; gap: 0.5rem; font-variant-numeric: tabular-nums; }
+.ca-meter > i { display: block; height: 0.625rem; margin-top: 0.5rem; padding: 2px; border-radius: 1rem; background: var(--well); box-shadow: var(--press); overflow: hidden; }
+.ca-meter b { display: block; height: 100%; min-width: 0.375rem; border-radius: 1rem; background: var(--clay); }
+.ca-high b { background: var(--warn); }
+
+.ca-note { margin: 0.5rem 0 0; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-3); }
+.ca-lead { margin: 0; font-size: 1rem; }
+.ca-keys kbd { padding: 0.125rem 0.4375rem; font: 500 0.75rem/1.4 var(--mono); color: var(--ink); background: var(--raised); border: 1px solid var(--edge); border-radius: 6px; box-shadow: var(--lift); }
+
+/* ---------------------------------------------------------------- job stages */
+
+.ca-stages { display: flex; gap: 0.5rem; }
+.ca-stages li { flex: 1; font-size: 0.8125rem; line-height: 1.35; color: var(--ink-3); }
+.ca-stages li::before { content: ""; display: block; height: 0.625rem; margin-bottom: 0.5rem; border-radius: 1rem; background: var(--well); box-shadow: var(--press); }
+.ca-stages .ca-done { color: var(--ink-2); }
+.ca-stages .ca-done::before { background: var(--clay); box-shadow: var(--clay-form); }
+.ca-stages .ca-now { color: var(--ink); font-weight: 600; }
+.ca-stages .ca-now::before { background: linear-gradient(90deg, transparent, var(--tint), transparent) 0 0 / 60% 100% no-repeat, var(--well); animation: ca-sweep 1.5s ease-in-out infinite; }
+@keyframes ca-sweep { from { background-position: -140% 0, 0 0; } to { background-position: 240% 0, 0 0; } }
+
+.ca-bars { display: grid; gap: 0.5rem; align-content: center; }
+.ca-bars > div { display: grid; grid-template-columns: 7rem 1fr 4.25rem; align-items: center; gap: 0.75rem; font-size: 0.8125rem; color: var(--ink-2); }
+.ca-bars i { display: block; height: 0.625rem; border-radius: 1rem; background: var(--well); box-shadow: var(--press); overflow: hidden; }
+.ca-bars b { display: block; height: 100%; min-width: 0.375rem; background: var(--clay); border-radius: 1rem; }
+.ca-bars span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* ---------------------------------------------------------------- ask */
+
+.stMain:has(.st-key-ask) [data-testid="stMainBlockContainer"] { padding-bottom: 0; }
+.st-key-ask { min-height: calc(100dvh - 3.5rem); }
+.st-key-toolbar [data-testid="stSelectbox"] { font-weight: 550; }
+.st-key-toolbar [data-testid="stSelectbox"] [role="group"] { height: 2.25rem; min-height: 2.25rem; background: var(--raised); border-color: var(--edge); box-shadow: var(--lift); }
+
+/* The question box floats at the foot of the page and the chat slides under it. */
+.st-key-ask:has(.st-key-conversation) > [data-testid="stLayoutWrapper"]:has(> .st-key-composer) { position: sticky; bottom: 0; z-index: 20; margin-top: auto; padding-bottom: 1rem; }
+/* What has passed under the box fades out instead of showing again below it. */
+.st-key-ask:has(.st-key-conversation) > [data-testid="stLayoutWrapper"]:has(> .st-key-composer)::before { content: ""; position: absolute; inset: 1.5rem -1.25rem 0; background: linear-gradient(transparent, var(--ground) 55%); -webkit-mask-image: linear-gradient(90deg, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); mask-image: linear-gradient(90deg, transparent, #000 1.5rem calc(100% - 1.5rem), transparent); }
+/* Streamlit leaves what an earlier run drew until the current one ends, and an
+   answer takes a while. Buttons that no longer belong to the page go at once. */
+.st-key-ask:has(.st-key-conversation) .st-key-suggestions, .st-key-ask:has(.st-key-live .ca-question) [class*="st-key-next_"] { display: none; }
+[data-testid="stChatInput"] { background: transparent; }
+[data-testid="stChatInput"] > div { background: light-dark(rgb(250 253 252 / 0.62), rgb(48 60 64 / 0.58)); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); border: 1px solid var(--edge-strong); border-radius: 18px; box-shadow: var(--float); padding: 0.1875rem 0.25rem; }
+[data-testid="stChatInput"] > div:focus-within { border-color: var(--tint); outline: 1px solid var(--tint); }
+[data-testid="stChatInputTextArea"] { font-size: 0.9375rem; }
+[data-testid="stChatInputSubmitButton"] { width: 2.25rem; height: 2.25rem; border-radius: 13px; }
+[data-testid="stChatInputSubmitButton"]:not(:disabled) { background: var(--clay) !important; color: var(--clay-ink) !important; box-shadow: var(--clay-form), var(--clay-drop); }
+[data-testid="stChatInputSubmitButton"]:not(:disabled) * { color: var(--clay-ink); fill: currentcolor; }
+[data-testid="stChatInputSubmitButton"]:disabled { background: transparent; color: var(--ink-3); }
+
+.ca-start { padding: clamp(1rem, 7vh, 4.5rem) 0 0.75rem; }
+.ca-start h1 { margin: 1.5rem 0 0; padding: 0; font-size: 2.25rem; line-height: 1.15; letter-spacing: -0.028em; overflow-wrap: anywhere; }
+.ca-start p { margin: 0.625rem 0 0; max-width: 36rem; color: var(--ink-2); font-size: 1rem; line-height: 1.55; }
+.st-key-suggestions { margin-top: 0.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.st-key-suggestions button, [class*="st-key-next_"] button { justify-content: space-between; border-radius: 14px; }
+:root .st-key-suggestions button[kind] { height: 3.25rem; padding: 0 1.125rem; border-radius: 14px; }
+:is(.st-key-suggestions, [class*="st-key-next_"]) button > div, :is(.st-key-suggestions, [class*="st-key-next_"]) button > div > span { width: 100%; justify-content: space-between; }
+:is(.st-key-suggestions, [class*="st-key-next_"]) button p { font-weight: 450; text-align: left; }
+:is(.st-key-suggestions, [class*="st-key-next_"]) button [data-testid="stIconMaterial"] { color: var(--ink-3); font-size: 1.125rem; }
+/* Room below the newest question, so that it can move to the top before its answer is there. */
+.st-key-live:has(.ca-question) { min-height: calc(100dvh - 9rem); }
+.st-key-live [data-testid="stElementContainer"]:has(script) { position: absolute; } /* draws nothing, so it gets no gap */
+.st-key-first_run { max-width: 38rem; margin: 0 auto; }
+.st-key-sheet_first { padding: 1.5rem; }
+
+[class*="st-key-turn_"] { padding: 1.375rem 1.5rem 1.125rem; scroll-margin-top: 1.25rem; }
+.ca-question { margin: 0; padding: 0; font-size: 1.1875rem !important; line-height: 1.4; font-weight: 600; white-space: pre-wrap; overflow-wrap: anywhere; scroll-margin-top: 3rem; }
+.st-key-turn_0 .ca-question { scroll-margin-top: 10rem; } /* the first one is on screen already */
+[class*="st-key-turn_"] .stMarkdown :is(p, li) { font-size: 0.9375rem; line-height: 1.65; }
+[class*="st-key-turn_"] .stMarkdown { max-width: 46rem; }
+[class*="st-key-turn_"] .stMarkdown code { color: var(--ink); background: var(--well); border-radius: 5px; }
+[class*="st-key-turn_"] [data-testid="stExpander"] summary { opacity: 1 !important; color: var(--ink-3); }
+[class*="st-key-turn_"] [data-testid="stExpander"] summary:hover { color: var(--ink); }
+[class*="st-key-turn_"] [data-testid="stExpander"] summary p { font-size: 0.8125rem; color: inherit; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-testid="stLayoutWrapper"]:last-child > [class*="st-key-turn_"] { animation: ca-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+}
+@keyframes ca-in { from { transform: translateY(10px); } to { transform: none; } }
+
+.ca-steps li { position: relative; padding: 0.1875rem 0 0.1875rem 1.125rem; font-size: 0.8125rem; line-height: 1.5; color: var(--ink-2); }
+.ca-steps li::before { content: ""; position: absolute; left: 0.1875rem; top: 0.6875rem; width: 0.375rem; height: 0.375rem; border-radius: 50%; background: var(--edge-strong); }
+.ca-steps li:not(:last-child)::after { content: ""; position: absolute; left: 0.34375rem; top: 1.1875rem; bottom: -0.5625rem; width: 1px; background: var(--line); }
+.ca-steps code { font-size: 0.75rem; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-3); }
+.ca-stopped { margin: 0; font-size: 0.9375rem; color: var(--ink-2); }
+
+/* Citations in the running text: a highlighted line, small enough to read past. */
+[class*="st-key-turn_"] .stMarkdown a[href*="/blob/"] { text-decoration: none; }
+[class*="st-key-turn_"] .stMarkdown a[href*="/blob/"] code, .ca-mark { background: var(--mark); color: var(--ink); padding: 0.125rem 0.375rem; border-radius: 5px; font: 400 0.8125rem/1.4 var(--mono); overflow-wrap: anywhere; }
+[class*="st-key-turn_"] .stMarkdown a[href*="/blob/"]:hover code, a.ca-mark:hover { box-shadow: inset 0 -2px var(--mark-edge); text-decoration: none; }
+.stHtml a.ca-mark { color: var(--ink); }
+
+/* Evidence: the code itself, set into the page like a screen. */
+.ca-evidence h3 { font-size: 0.8125rem; font-weight: 500; color: var(--ink-3); padding: 0; margin: 0 0 0.5rem; letter-spacing: 0; }
+.ca-evidence ul { display: grid; gap: 0.625rem; }
+.ca-evidence li { border: 1px solid var(--edge); border-radius: 13px; overflow: hidden; background: var(--well); box-shadow: var(--press); }
+.ca-src { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.5rem 0.875rem; text-decoration: none; color: var(--ink); }
+.stHtml a.ca-src { color: var(--ink); }
+.stHtml a.ca-src:hover { background: var(--hover); text-decoration: none; }
+.ca-src:focus-visible { outline-offset: -3px !important; border-radius: 12px; }
+.ca-path { font: 400 0.8125rem/1.5 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; min-width: 0; }
+.ca-path b { color: var(--ink); font-weight: 500; }
+.ca-lines { font-size: 0.8125rem; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+a .ca-lines::after { content: "↗"; margin-left: 0.5rem; color: var(--ink-3); }
+.ca-code { display: grid; grid-template-columns: max-content 1fr; padding: 0; overflow-x: auto; font: 400 0.8125rem/1.65 var(--mono); border-top: 1px solid var(--line); background: var(--mark-soft); }
+.ca-code > :is(:first-child, :nth-child(2)) { padding-top: 0.375rem; }
+.ca-code > :is(:last-child, :nth-last-child(2)) { padding-bottom: 0.4375rem; }
+.ca-ln { padding: 0 0.75rem 0 1rem; text-align: right; color: var(--ink-2); box-shadow: inset 4px 0 var(--mark-edge); user-select: none; }
+.ca-cl { padding-right: 1rem; white-space: pre; color: var(--ink); }
+.ca-k { font-weight: 500; color: var(--code-word); }
+.ca-s { color: var(--code-text); }
+.ca-c { color: var(--ink-2); }
+
+.ca-verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 1rem; font-size: 0.8125rem; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.ca-verdict .ca-status { font-size: 0.8125rem; color: var(--ink-2); }
+[class*="st-key-foot_"] { padding-top: 0.5rem; border-top: 1px solid var(--line); }
+[class*="st-key-foot_"] > [data-testid="stElementContainer"]:first-child { flex: 1; }
+:root [class*="st-key-foot_"] button { min-height: 1.75rem; height: 1.75rem; }
+
+[data-testid="stColumn"]:has(> [data-testid="stVerticalBlock"] .st-key-aside) > [data-testid="stVerticalBlock"] { position: sticky; top: 3.5rem; height: max-content; }
+.st-key-aside { padding: 1rem 1.25rem 1.125rem; }
+.ca-panel h2 { font-size: 0.875rem; line-height: 1.4; padding: 0 0 0.375rem; margin: 0; }
+
+/* ---------------------------------------------------------------- tables */
+
+.ca-row { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem 4rem 5rem 5.5rem 5.5rem; align-items: center; gap: 1rem; min-height: 3.75rem; font-size: 0.875rem; }
+.ca-row.ca-jobs { grid-template-columns: minmax(0, 1.1fr) 9.5rem minmax(0, 1.3fr) 5rem 6rem; min-height: 3.5rem; }
+.ca-row.ca-th { min-height: 2.75rem; color: var(--ink-3); font-size: 0.8125rem; }
+.ca-num { text-align: right; font-variant-numeric: tabular-nums; }
+.ca-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.4; }
+.ca-name b { font-weight: 600; font-size: 0.9375rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-name small { color: var(--ink-3); font-size: 0.8125rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ca-cut { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.ca-row code { background: none; padding: 0; color: var(--ink-2); font: 400 0.8125rem/1.4 var(--mono); }
+.ca-commit { padding-left: 0.75rem; }
+
+:is(.st-key-repo_table, .st-key-job_table) { padding: 0.25rem 1.25rem 0.375rem; }
+.st-key-repo_table { container: repos / inline-size; }
+.st-key-job_table { container: jobs / inline-size; }
+.st-key-repo_table > [data-testid="stElementContainer"]:first-child { padding-right: 202px; }
+:is(.st-key-job_table, [class*="st-key-job_row_"]:not(:has([class*="st-key-job_actions_"]))) > [data-testid="stElementContainer"]:first-child { padding-right: 92px; }
+[class*="st-key-repo_row_"], [class*="st-key-job_row_"] { border-top: 1px solid var(--line); }
+:is([class*="st-key-repo_row_"], [class*="st-key-job_row_"]) > [data-testid="stElementContainer"] { flex: 1; min-width: 0; }
+:is([class*="st-key-repo_actions_"], [class*="st-key-job_actions_"]) { justify-content: flex-end; }
+[class*="st-key-job_actions_"] { min-height: 3.5rem; }
+/* Rows that do not wrap scroll sideways by default, which would cut off the shadows of their buttons. */
+:is(.st-key-repo_table, .st-key-job_table) .stHorizontalBlock { overflow: visible; }
+.ca-rowerror { margin: -0.375rem 0 0; padding: 0 0 0.875rem; font-size: 0.8125rem; line-height: 1.5; color: var(--bad); overflow-wrap: anywhere; }
+
+[class*="st-key-active_"] { padding: 1rem 1.25rem 1.125rem; }
+[class*="st-key-active_"] [data-testid="stHorizontalBlock"] > [data-testid="stElementContainer"]:first-child, [class*="st-key-active_"] .stHorizontalBlock > :first-child { flex: 1; }
+.st-key-filters { margin-top: 0.5rem; }
+.ca-job summary { cursor: pointer; list-style: none; border-radius: 8px; }
+.ca-job summary::-webkit-details-marker { display: none; }
+.ca-job .ca-name b::after { content: ""; display: inline-block; width: 0.375rem; height: 0.375rem; margin: 0 0 0.125rem 0.5rem; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); transition: transform var(--quick); }
+.ca-job[open] .ca-name b::after { transform: translateY(3px) rotate(-135deg); }
+.ca-job summary:hover b { color: var(--tint); }
+.ca-job > div { padding: 0.25rem 0 1.25rem; }
+.ca-job pre { margin: 0.5rem 0 0; padding: 0.75rem 0.875rem; background: var(--well); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--press); color: var(--ink); font: 400 0.8125rem/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ca-split { display: grid; grid-template-columns: 1fr 1.4fr; gap: 2.5rem; }
+
+/* Tables follow the room they have, which depends on the sidebar as much as on the screen. */
+@container repos (max-width: 880px) {
+  .ca-row { grid-template-columns: minmax(0, 1fr) 6.5rem 4rem 5.5rem; }
+  .ca-extra { display: none; }
+}
+@container repos (max-width: 640px) {
+  [data-testid="stElementContainer"]:has(> .stHtml > .ca-th), .ca-row > .ca-num, .ca-commit, .ca-row small { display: none; }
+  .ca-row { grid-template-columns: minmax(0, 1fr); gap: 0.125rem; align-content: center; padding-block: 0.75rem; }
+  .st-key-repo_row_0 { border-top: 0; }
+}
+@container jobs (max-width: 760px) {
+  .ca-row.ca-th { display: none; }
+  .ca-row.ca-jobs { grid-template-columns: minmax(0, 1fr) auto; gap: 0.125rem 1rem; padding-block: 0.75rem; }
+  .ca-jobs > .ca-num { display: none; }
+  .ca-jobs > .ca-cut { grid-column: 1 / -1; }
+  .ca-split { grid-template-columns: 1fr; gap: 1rem; }
+  .st-key-job_table > :nth-child(2) > [class*="st-key-job_row_"] { border-top: 0; }
+}
+@container jobs (max-width: 440px) {
+  .ca-row.ca-jobs { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------------------------------------------------------------- reviews */
+
+.st-key-review_box { padding: 0.875rem 1rem; }
+.st-key-review_form { align-items: center; }
+.st-key-review_list { padding: 0.5rem; }
+[class*="st-key-review_item_"], [class*="st-key-review_open_"] { padding: 0.5rem 0.75rem 0.5625rem; border: 1px solid transparent; border-radius: 12px; }
+[class*="st-key-review_open_"] { background: var(--well); border-color: var(--line); box-shadow: var(--press); }
+[class*="st-key-review_item_"]:hover { background: var(--hover); }
+[class*="st-key-pick_"] button { justify-content: flex-start; min-height: 1.5rem; padding: 0; }
+[class*="st-key-pick_"] button > div { justify-content: flex-start; }
+[class*="st-key-pick_"] button p { font-size: 0.9375rem !important; font-weight: 550 !important; color: var(--ink); text-align: left; overflow-wrap: anywhere; }
+.ca-under { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.8125rem; color: var(--ink-3); }
+[class*="st-key-review_open_"] .ca-under { color: var(--ink-2); }
+.ca-under .ca-status { font-size: 0.8125rem; color: var(--ink-2); }
+.st-key-review_detail { padding: 1.25rem 1.5rem 1.5rem; }
+.st-key-review_head > [data-testid="stElementContainer"]:first-child { flex: 1; }
+.ca-title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.ca-title h2 { font-size: 1.375rem; padding: 0; margin: 0; overflow-wrap: anywhere; }
+
+.ca-finding { margin-top: 0.75rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: grid; grid-template-columns: auto 1fr; gap: 0.375rem 0.75rem; align-items: baseline; }
+.ca-finding h3 { font-size: 1rem; line-height: 1.4; padding: 0; margin: 0; }
+.ca-finding h3 code { font: 500 0.875rem/1.4 var(--mono); background: var(--well); padding: 0.0625rem 0.25rem; border-radius: 4px; }
+.ca-finding p { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.25rem 0.875rem; align-items: center; margin: 0; font-size: 0.8125rem; color: var(--ink-3); }
+.ca-sev { font-size: 0.75rem; font-weight: 600; line-height: 1.375rem; padding: 0 0.5rem; border-radius: 7px; background: var(--well); color: var(--ink-2); }
+.ca-sev-critical { background: var(--bad); color: light-dark(#fff, #240a08); }
+.ca-sev-high { background: light-dark(#fadfdc, #4a2522); color: light-dark(#97201a, #ffb3ac); }
+.ca-sev-medium { background: light-dark(#f8e4cc, #432e16); color: light-dark(#7f4100, #f6c48b); }
+.st-key-review_detail .stMarkdown :is(p, li) { font-size: 0.9375rem; line-height: 1.6; }
+.st-key-review_detail .stMarkdown { max-width: 46rem; }
+[class*="st-key-fix_"] { padding: 0.75rem 1rem; background: var(--well); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--press); }
+
+.ca-reviewers > div { display: grid; grid-template-columns: 10rem 10rem 1fr; gap: 1rem; padding: 0.625rem 0; border-top: 1px solid var(--line); font-size: 0.875rem; }
+.ca-reviewers > div > :first-child { font-weight: 500; }
+.ca-reviewers small { color: var(--ink-3); font-size: 0.8125rem; }
+.ca-reviewers.ca-wide > div { grid-template-columns: 10rem 1fr; padding: 0.75rem 0; }
+.ca-reviewers.ca-wide > div:first-child { border-top: 0; }
+.ca-wide > div > :last-child { color: var(--ink-2); }
+
+/* ---------------------------------------------------------------- settings, offline */
+
+[class*="st-key-sheet_"] { padding: 1.25rem 1.5rem 1.5rem; }
+.st-key-settings { max-width: 42rem; }
+.st-key-sheet_offline { max-width: 38rem; margin-top: 1rem; }
+
+/* ---------------------------------------------------------------- smaller screens */
+
+@media (max-width: 1100px) {
+  [data-testid="stColumn"]:has(.st-key-aside) { display: none; }
+}
+@media (max-width: 800px) {
+  [data-testid="stMainBlockContainer"] { padding: 4rem 0.875rem 1.5rem; }
+  [data-testid="stSidebarContent"] { -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+  .st-key-ask { min-height: calc(100dvh - 4rem); }
+  .st-key-ask:has(.st-key-conversation) > [data-testid="stLayoutWrapper"]:has(> .st-key-composer)::before { inset-inline: -0.875rem; }
+  .st-key-suggestions { grid-template-columns: 1fr; }
+  .ca-start h1 { font-size: 1.75rem; }
+  [class*="st-key-turn_"], .st-key-review_detail, [class*="st-key-sheet_"] { padding-inline: 1rem; }
+  .st-key-review_form > [data-testid="stElementContainer"]:first-child { flex: 1 1 100%; }
+  .ca-stages { flex-direction: column; gap: 0.375rem; }
+  .ca-stages li { display: grid; grid-template-columns: 2.5rem 1fr; align-items: center; gap: 0.75rem; }
+  .ca-stages li::before { margin: 0; }
+  .ca-reviewers > div, .ca-reviewers.ca-wide > div { grid-template-columns: 1fr; gap: 0.125rem; }
+  .ca-facts.ca-across > div { flex-basis: 40%; padding-inline: 1rem; }
+}
+
+/* ---------------------------------------------------------------- what the reader asked their system for */
+
+@media (prefers-reduced-motion: reduce) {
+  .ca-busy::before, .ca-stages .ca-now::before, .stApp[data-test-script-state="running"]::after { animation: none; }
+  .ca-stages .ca-now::before { background: linear-gradient(90deg, var(--tint) 50%, transparent 50%), var(--well); }
+  :root :is(button, a, summary)[kind] { transition: none; }
+}
+/* "Reduce transparency" is a switch on the Settings page instead of a media query.
+   Windows reports it on any PC where the taskbar's effects were turned off for
+   speed, so following it would hide the glass from people who never asked. */
+@media (prefers-contrast: more) {
+  :root { --glass: var(--sheet); --blur: none; --ink-2: var(--ink); --ink-3: var(--ink); --line: var(--edge-strong); --edge: var(--ink); --edge-strong: var(--ink); }
+}
+@media (forced-colors: active) {
+  :root { --blur: none; }
+  .ca-mark, .ca-code { forced-color-adjust: none; }
+}

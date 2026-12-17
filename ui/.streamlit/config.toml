@@ -1,0 +1,86 @@
+# Streamlit reads this folder because it sits next to app.py, so the same
+# settings apply to `streamlit run ui/app.py` on a laptop and to the container.
+
+[server]
+# The API has no login by default, so the UI is not offered to the network.
+# The Docker image overrides this with --server.address=0.0.0.0.
+address = "127.0.0.1"
+# Serves ui/static: the fonts are bundled, so no page load calls a font CDN.
+enableStaticServing = true
+showEmailPrompt = false
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+font = "Plex Sans, 'Segoe UI', system-ui, sans-serif"
+headingFont = "Plex Sans, 'Segoe UI', system-ui, sans-serif"
+codeFont = "Plex Mono, 'Cascadia Mono', Consolas, monospace"
+baseFontSize = 16
+headingFontSizes = ["1.5rem", "1.25rem", "1.0625rem", "1rem", "0.9375rem", "0.875rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+codeFontSize = "0.8125rem"
+baseRadius = "10px"
+buttonRadius = "11px"
+showWidgetBorder = true
+showSidebarBorder = false
+linkUnderline = false
+
+[[theme.fontFaces]]
+family = "Plex Sans"
+url = "app/static/fonts/plex-sans.woff2"
+weight = "100 700"
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Plex Sans"
+url = "app/static/fonts/plex-sans-italic.woff2"
+weight = "100 700"
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Plex Mono"
+url = "app/static/fonts/plex-mono-400.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Plex Mono"
+url = "app/static/fonts/plex-mono-500.woff2"
+weight = 500
+style = "normal"
+
+# Both themes are defined, so the app follows the operating system until the
+# reader picks one in the menu at the top right. Keep these values in step with
+# the tokens at the top of styles.css.
+
+[theme.light]
+primaryColor = "#0e5c66"
+backgroundColor = "#e6ecea"
+secondaryBackgroundColor = "#dde5e3"
+textColor = "#15211f"
+linkColor = "#0b5a84"
+borderColor = "#c9d3d1"
+codeBackgroundColor = "#dfe7e5"
+codeTextColor = "#15211f"
+
+[theme.light.sidebar]
+backgroundColor = "#e6ecea"
+secondaryBackgroundColor = "#dde5e3"
+
+[theme.dark]
+primaryColor = "#7fd0d6"
+backgroundColor = "#171e20"
+secondaryBackgroundColor = "#232c2f"
+textColor = "#e6ecec"
+linkColor = "#86c5ea"
+borderColor = "#364245"
+codeBackgroundColor = "#12181a"
+codeTextColor = "#e6ecec"
+
+[theme.dark.sidebar]
+backgroundColor = "#171e20"
+secondaryBackgroundColor = "#232c2f"

@@ -1,0 +1,6 @@
+# The UI is a thin HTTP client of the API, so it needs only these two.
+# No torch, no models, no database: its container stays small.
+# Streamlit is held to one minor version because styles.css relies on its
+# page structure, which can change between releases.
+streamlit>=1.68,<1.69
+httpx>=0.27,<1.0

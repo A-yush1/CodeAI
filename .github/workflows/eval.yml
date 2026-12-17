@@ -1,0 +1,58 @@
+# The evaluation gate: runs the 30 golden questions with the real embedding
+# model and reranker whenever the retrieval path changes, and fails if
+# quality regressed beyond tolerance or hybrid stopped beating its parts.
+# Slower than CI (it downloads models and indexes psf/requests), so it runs
+# only on changes that can move retrieval quality.
+name: Retrieval evaluation
+
+on:
+  pull_request:
+    paths:
+      - "src/codeai/retrieval/**"
+      - "src/codeai/indexing/**"
+      - "src/codeai/ingestion/**"
+      - "src/codeai/evaluation/**"
+      - "evals/**"
+      - "requirements.txt"
+  push:
+    branches: [main]
+    paths:
+      - "src/codeai/retrieval/**"
+      - "src/codeai/indexing/**"
+      - "src/codeai/ingestion/**"
+      - "evals/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  evaluate:
+    runs-on: ubuntu-latest
+    env:
+      GROQ_API_KEY: unused-in-evaluation
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt
+      # The embedding model and reranker (~200 MB) are downloaded once and
+      # restored from cache on later runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-bge-small-minilm-v1
+      - name: Evaluate on the pinned commit
+        run: PYTHONPATH=src python scripts/evaluate.py --memory --json results.json
+      - name: Gate
+        run: PYTHONPATH=src python scripts/eval_gate.py results.json
+      # Kept whether the gate passed or not: this file is what gets committed
+      # as evals/baseline.json when a change improves retrieval on purpose.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evaluation-results
+          path: results.json

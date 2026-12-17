@@ -1,0 +1,15 @@
+# Only what the images need goes into the build context. Everything else
+# slows every build and risks leaking into an image.
+.git
+.env
+*.pem
+secrets/
+data/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.ruff_cache/
+tests/
+evals/
+scripts/
+*.md

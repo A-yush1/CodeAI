@@ -1,0 +1,18 @@
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+# data/ holds cloned third-party repositories and generated indexes.
+# Linting someone else's code would be noise, and it is not ours to fix.
+extend-exclude = ["data"]
+
+[lint]
+select = ["E", "F", "I", "N", "UP", "B", "SIM"]
+
+[lint.isort]
+known-first-party = ["codeai"]
+
+[lint.flake8-bugbear]
+# FastAPI declares dependencies as default arguments by design; these calls
+# build a marker, not a shared mutable default.
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.params.Depends"]

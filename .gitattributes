@@ -1,0 +1,4 @@
+# The same line endings on every system: a shell script or Dockerfile checked
+# out on Windows must still run on Linux.
+* text=auto eol=lf
+*.woff2 binary

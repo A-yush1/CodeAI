@@ -1,0 +1,65 @@
+# The whole system on one machine:
+#
+#   cp .env.example .env        # then set GROQ_API_KEY (and API_KEY)
+#   docker compose up --build
+#
+#   UI      http://localhost:8501
+#   API     http://localhost:8000/docs
+#   Qdrant  http://localhost:6333/dashboard
+
+services:
+  qdrant:
+    # Pinned to the version the Python client is tested against. "latest"
+    # would let a server upgrade arrive unannounced on a random rebuild.
+    image: qdrant/qdrant:v1.19.1
+    volumes:
+      - qdrant_data:/qdrant/storage
+    ports:
+      - "6333:6333"
+    healthcheck:
+      # The image has no curl; bash can open a TCP socket by itself.
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333' || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    env_file: .env
+    environment:
+      # Service names are hostnames on Compose's network.
+      QDRANT_URL: http://qdrant:6333
+    volumes:
+      - codeai_data:/data      # SQLite catalog, jobs, clones, BM25 indexes
+      - hf_models:/models      # embedding and reranker weights, downloaded once
+    ports:
+      - "8000:8000"
+    depends_on:
+      qdrant:
+        condition: service_healthy
+    restart: unless-stopped
+    # Workers finish their current step on SIGTERM; unfinished jobs are
+    # reclaimed after restart. Give shutdown time to be graceful.
+    stop_grace_period: 30s
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    environment:
+      CODEAI_API_URL: http://api:8000
+      CODEAI_API_KEY: ${API_KEY:-}
+    ports:
+      - "8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  qdrant_data:
+  codeai_data:
+  hf_models:
